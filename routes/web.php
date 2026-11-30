@@ -5,8 +5,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\BukuController;
+use App\Http\Controllers\Auth\LoginController;
 
-Route::resource('buku', BukuController::class)->except('show');
+Route::get('/login', [LoginController::class,'show'])->name('login');
+Route::post('/login', [LoginController::class,'login'])->name('login.proses');
+Route::post('/logout', [LoginController::class,'logout'])->name('logout');
+Route::middleware('auth')->group(function () {
+    Route::resource('buku', BukuController::class)->except('show');
+});
 
 Route::get('/', function () {
     return view('welcome');

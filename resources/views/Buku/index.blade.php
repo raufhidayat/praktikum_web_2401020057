@@ -1,23 +1,45 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8">
     <title>Daftar Buku</title>
 </head>
+
 <body>
     <h1>Daftar Buku</h1>
 
     <p>Masuk sebagai {{ auth()->user()->name }} ({{ auth()->user()->role }})</p>
-
     <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button type="submit">Keluar</button>
     </form>
 
-    @can('kelola-buku')
+    <form method="GET" action="{{ route('buku.index') }}">
         <p>
-            <a href="{{ route('buku.create') }}">Tambah Buku</a>
+            Cari judul
+            <input name="cari" value="{{ $cari }}">
         </p>
+        <p>
+            Kategori
+            <select name="kategori_id">
+                <option value="">Semua</option>
+                @foreach ($kategoris as $kategori)
+                    <option value="{{ $kategori->id }}" @selected((string) $kategoriId === (string) $kategori->id)>
+                        {{ $kategori->nama }}
+                    </option>
+                @endforeach
+            </select>
+        </p>
+        <button type="submit">Terapkan</button>
+    </form>
+
+    @if ($errors->any())
+    <ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+    @endif
+
+    @can('kelola-buku')
+        <p><a href="{{ route('buku.create') }}">Tambah Buku</a></p>
     @endcan
 
     @if (session('status'))
@@ -36,7 +58,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach ($bukus as $buku)
+            @forelse ($bukus as $buku)
                 <tr>
                     <td>{{ $buku->kode }}</td>
                     <td>{{ $buku->judul }}</td>
@@ -44,7 +66,7 @@
                     @can('kelola-buku')
                         <td>
                             <a href="{{ route('buku.edit', $buku) }}">Ubah</a>
-                            <form method="POST" action="{{ route('buku.destroy', $buku) }}">
+                            <form method="POST" action="{{ route('buku.destroy', $buku) }}" style="display: inline;">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit">Hapus</button>
@@ -52,8 +74,13 @@
                         </td>
                     @endcan
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="{{ auth()->user()->can('kelola-buku') ? 4 : 3 }}">Buku tidak ditemukan.</td>
+                </tr>
+            @endforelse
         </tbody>
     </table>
 </body>
+
 </html>
